@@ -224,11 +224,19 @@ class Web(unittest.TestCase):
     def test_static_copy_on_the_allowed_origin_may_start_downloads(self):
         headers = {'Origin': 'https://site.example', 'Sec-Fetch-Site': 'cross-site',
                    'Content-Type': 'application/json'}
-        code, _, response = self.request('/api/jobs', {'url': 'https://youtu.be/test', 'mode': 'audio'}, headers)
+        code, body, response = self.request('/api/jobs', {'url': 'https://youtu.be/test', 'mode': 'audio'}, headers)
         self.assertEqual(code, 202)
         self.assertEqual(response['Access-Control-Allow-Origin'], 'https://site.example')
         _, _, response = self.request('/api/health')
         self.assertIsNone(response['Access-Control-Allow-Origin'])
+        # Let the job finish: its workers keep writing to the download folder, and removing the
+        # temporary directory underneath them fails with "Directory not empty".
+        job_id = json.loads(body)['id']
+        for _ in range(100):
+            _, body, _ = self.request('/api/jobs/' + job_id)
+            if json.loads(body)['state'] in ['complete', 'partial', 'failed']:
+                break
+            time.sleep(.1)
 
     def test_unavailable_items_never_reach_workers(self):
         _, body, _ = self.request('/api/jobs', {'url': 'https://youtube.com/playlist?list=MIXED', 'mode': 'audio'})
