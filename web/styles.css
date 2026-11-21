@@ -65,6 +65,7 @@ h1 span{color:var(--secondary)}
 .limit-note{color:var(--muted);font-size:12px;margin:0}
 .form-message{min-height:22px;font-size:13px;color:var(--secondary);margin:18px 0 0}
 .form-message.error{color:var(--error)}
+.form-message a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .downloads{margin-top:54px;border-top:1px solid var(--rule)}
 .section-heading{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-top:26px}
 h2{font-size:16px;letter-spacing:-.015em;font-weight:600;margin:0}

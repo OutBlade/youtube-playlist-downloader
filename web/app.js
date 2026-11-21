@@ -25,6 +25,16 @@ function notice(text, error = false) {
   message.textContent = text;
   message.classList.toggle('error', error);
 }
+// While the public server is down, point people to running it themselves instead of a dead end.
+function offline() {
+  notice('The downloader is offline right now. This page reconnects on its own. ');
+  const link = document.createElement('a');
+  link.href = 'https://github.com/OutBlade/youtube-playlist-downloader#get-started';
+  link.textContent = 'Or run it on your own computer.';
+  link.target = '_blank';
+  link.rel = 'noopener';
+  message.append(link);
+}
 async function api(path, options = {}, timeoutMs = 15000) {
   const response = await fetch(base + path, {...options, signal: AbortSignal.timeout(timeoutMs)});
   const data = await response.json().catch(() => ({}));
@@ -263,7 +273,7 @@ async function initialize() {
   } catch {
     base = '';
     ready = false;
-    notice('The downloader is offline right now. This page reconnects on its own.');
+    offline();
     setTimeout(initialize, 30000);
   }
   lock(false);
